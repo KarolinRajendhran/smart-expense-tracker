@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Expense Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Split-Screen Auth View -->
+    <section id="auth-section" class="auth-split">
+        <div class="auth-brand">
+            <div class="brand-content">
+                <div class="brand-logo">
+                    <span class="logo-mark">
+                        <i data-lucide="wallet"></i>
+                    </span>
+                    <span class="logo-text">Smart Expense Tracker</span>
+                </div>
+                <h1>Smart Expense Tracker</h1>
+                <p class="brand-tagline">
+                    Take control of your personal cash flow with clear monthly insights and effortless transaction tracking.
+                </p>
+                <ul class="feature-list">
+                    <li>
+                        <span class="feature-icon"><i data-lucide="shield-check"></i></span>
+                        <div>
+                            <strong>Private &amp; Secure</strong>
+                            <span>Protected with JWT authentication so only you see your data.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="feature-icon"><i data-lucide="arrow-left-right"></i></span>
+                        <div>
+                            <strong>Fast Income &amp; Expense Logging</strong>
+                            <span>Record amounts, categories, dates, and notes in seconds.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="feature-icon"><i data-lucide="pie-chart"></i></span>
+                        <div>
+                            <strong>Real-Time Monthly Summary</strong>
+                            <span>Track total income, expenses, and net balance at a glance.</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="auth-panel">
+            <div class="auth-card">
+                <div class="auth-tabs" role="tablist">
+                    <button id="tab-login" type="button" class="auth-tab active" role="tab" aria-selected="true">Login</button>
+                    <button id="tab-register" type="button" class="auth-tab" role="tab" aria-selected="false">Register</button>
+                </div>
+
+                <div id="auth-message-box" class="message hidden"></div>
+
+                <form id="login-form" class="auth-form">
+                    <div class="form-header">
+                        <h2>Welcome back</h2>
+                        <p>Sign in to view your financial dashboard.</p>
+                    </div>
+                    <label>
+                        <span>Username or Email</span>
+                        <input type="text" id="login-identifier" placeholder="alice or alice@example.com" required>
+                    </label>
+                    <label>
+                        <span>Password</span>
+                        <input type="password" id="login-password" placeholder="Enter your password" required>
+                    </label>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i data-lucide="log-in"></i>
+                        <span>Sign In</span>
+                    </button>
+                </form>
+
+                <form id="register-form" class="auth-form hidden">
+                    <div class="form-header">
+                        <h2>Create an account</h2>
+                        <p>Start tracking your income and expenses today.</p>
+                    </div>
+                    <label>
+                        <span>Username</span>
+                        <input type="text" id="reg-username" minlength="3" maxlength="50" placeholder="alice" required>
+                    </label>
+                    <label>
+                        <span>Email</span>
+                        <input type="email" id="reg-email" maxlength="100" placeholder="alice@example.com" required>
+                    </label>
+                    <label>
+                        <span>Password</span>
+                        <input type="password" id="reg-password" minlength="6" maxlength="100" placeholder="At least 6 characters" required>
+                    </label>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i data-lucide="user-plus"></i>
+                        <span>Create Account</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Authenticated App Shell -->
+    <div id="app-section" class="app-shell hidden">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span class="logo-mark">
+                    <i data-lucide="wallet"></i>
+                </span>
+                <span>Smart Expense</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button id="nav-dashboard" type="button" class="nav-item active">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button id="nav-transactions" type="button" class="nav-item">
+                    <i data-lucide="receipt"></i>
+                    <span>Transactions</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="logout-btn" type="button" class="nav-item nav-logout">
+                    <i data-lucide="log-out"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="topbar-actions">
+                    <button id="topbar-add-btn" type="button" class="btn btn-primary btn-sm">
+                        <i data-lucide="plus"></i>
+                        <span>Add Transaction</span>
+                    </button>
+                    <div class="user-pill">
+                        <i data-lucide="user-circle-2"></i>
+                        <span id="current-user">User</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content">
+                <div id="loading-banner" class="loading-banner hidden">
+                    <span class="spinner"></span>
+                    <span>Loading data...</span>
+                </div>
+
+                <section id="summary-section" class="summary-grid">
+                    <div class="card summary-card income">
+                        <div class="summary-top">
+                            <span class="summary-label">Total Income</span>
+                            <span class="summary-icon"><i data-lucide="trending-up"></i></span>
+                        </div>
+                        <strong id="total-income" class="summary-value">$0.00</strong>
+                    </div>
+                    <div class="card summary-card expense">
+                        <div class="summary-top">
+                            <span class="summary-label">Total Expense</span>
+                            <span class="summary-icon"><i data-lucide="trending-down"></i></span>
+                        </div>
+                        <strong id="total-expense" class="summary-value">$0.00</strong>
+                    </div>
+                    <div class="card summary-card net">
+                        <div class="summary-top">
+                            <span class="summary-label">Net Balance</span>
+                            <span class="summary-icon"><i data-lucide="scale"></i></span>
+                        </div>
+                        <strong id="net-total" class="summary-value">$0.00</strong>
+                    </div>
+                    <div class="card summary-card count">
+                        <div class="summary-top">
+                            <span class="summary-label">Transactions</span>
+                            <span class="summary-icon"><i data-lucide="receipt"></i></span>
+                        </div>
+                        <strong id="transaction-count" class="summary-value">0</strong>
+                    </div>
+                </section>
+
+                <section id="charts-section" class="charts-grid">
+                    <div class="card chart-card">
+                        <div class="card-header card-header-row">
+                            <h2>Expenses by Category</h2>
+                            <span id="category-chart-period" class="chart-period"></span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="expense-category-chart"></canvas>
+                            <div id="expense-chart-empty" class="empty-state hidden"></div>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card">
+                        <div class="card-header card-header-row">
+                            <h2>Income vs Expense</h2>
+                            <span id="bar-chart-period" class="chart-period"></span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="income-expense-chart"></canvas>
+                            <div id="bar-chart-empty" class="empty-state hidden"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="recent-transactions-section" class="card">
+                    <div class="card-header card-header-row">
+                        <h2>Recent Transactions</h2>
+                        <button id="view-all-btn" type="button" class="link-btn">View all</button>
+                    </div>
+                    <div id="recent-transactions-list" class="recent-list"></div>
+                </section>
+
+                <section id="transactions-table-section" class="card hidden">
+                    <div class="card-header card-header-row tx-toolbar-header">
+                        <h2>Transactions</h2>
+                        <div class="tx-toolbar">
+                            <div class="search-box">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="tx-search" placeholder="Search category, note, date...">
+                            </div>
+                            <select id="tx-filter-type" class="filter-select" aria-label="Filter by type">
+                                <option value="ALL">All Types</option>
+                                <option value="INCOME">Income</option>
+                                <option value="EXPENSE">Expense</option>
+                            </select>
+                            <button id="open-add-modal-btn" type="button" class="btn btn-primary">
+                                <i data-lucide="plus"></i>
+                                <span>Add Transaction</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Note</th>
+                                    <th class="col-action">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-body">
+                                <tr>
+                                    <td colspan="6" class="empty-row">No transactions yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add / Edit Transaction Modal -->
+    <div id="tx-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="tx-modal-title">Add Transaction</h2>
+                <button id="close-modal-btn" type="button" class="icon-btn" aria-label="Close modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="transaction-form" class="modal-form">
+                <div class="modal-grid">
+                    <label>
+                        <span>Amount</span>
+                        <input type="number" id="tx-amount" step="0.01" min="0.01" placeholder="0.00" required>
+                    </label>
+                    <label>
+                        <span>Type</span>
+                        <select id="tx-type" required>
+                            <option value="EXPENSE">EXPENSE</option>
+                            <option value="INCOME">INCOME</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="modal-grid">
+                    <label>
+                        <span>Category</span>
+                        <input type="text" id="tx-category" maxlength="100" placeholder="e.g. Groceries, Salary" required>
+                    </label>
+                    <label>
+                        <span>Date</span>
+                        <input type="date" id="tx-date" required>
+                    </label>
+                </div>
+                <label>
+                    <span>Note</span>
+                    <input type="text" id="tx-note" maxlength="500" placeholder="Optional description">
+                </label>
+                <div class="modal-footer">
+                    <button id="cancel-modal-btn" type="button" class="btn btn-secondary">Cancel</button>
+                    <button id="tx-submit-btn" type="submit" class="btn btn-primary">
+                        <i data-lucide="check"></i>
+                        <span>Save Transaction</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
